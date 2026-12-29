@@ -1,0 +1,379 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  AGE_GROUP_OPTIONS,
+  apiRequest,
+  CATEGORY_OPTIONS,
+  CONDITION_OPTIONS,
+  formatLabel,
+  GENDER_OPTIONS,
+  SEASON_OPTIONS,
+  SIZE_OPTIONS,
+} from '../api.js';
+import LocationPicker from '../components/LocationPicker.jsx';
+
+const emptyItem = () => ({
+  category: 'shirt',
+  size: 'M',
+  ageGroup: 'adult',
+  gender: 'unisex',
+  season: 'all',
+  condition: 'good',
+  listedQty: 5,
+  notes: '',
+});
+
+export default function NewDonationPage() {
+  const navigate = useNavigate();
+  const [title, setTitle] = useState('');
+  const [notes, setNotes] = useState('');
+  const [items, setItems] = useState([emptyItem()]);
+  const [photos, setPhotos] = useState([]);
+  const [coords, setCoords] = useState({ latitude: 13.0927, longitude: 80.2707 });
+  const [matches, setMatches] = useState([]);
+  const [allOpenNeeds, setAllOpenNeeds] = useState([]);
+  const [selectedNeedId, setSelectedNeedId] = useState('');
+  const [deliveryMethod, setDeliveryMethod] = useState('drop_off');
+  const [pickupAddress, setPickupAddress] = useState('');
+  const [matchingBusy, setMatchingBusy] = useState(false);
+  const [hasSearchedMatches, setHasSearchedMatches] = useState(false);
+  const [submitBusy, setSubmitBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    apiRequest('/api/needs?status=open')
+      .then((d) => setAllOpenNeeds(d.needs || []))
+      .catch(() => {});
+  }, []);
+
+  function updateItem(index, field, value) {
+    setItems((prev) => prev.map((it, i) => (i === index ? { ...it, [field]: value } : it)));
+  }
+
+  function addItem() {
+    setItems((prev) => [...prev, emptyItem()]);
+  }
+
+  function removeItem(index) {
+    setItems((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== index) : prev));
+  }
+
+  async function findMatches() {
+    setError('');
+    setMatchingBusy(true);
+    setHasSearchedMatches(true);
+    try {
+      const data = await apiRequest('/api/donations/match', {
+        method: 'POST',
+        body: {
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          items: items.map((it) => ({ ...it, listedQty: Number(it.listedQty) })),
+        },
+      });
+      setMatches(data.matches || []);
+      if (data.matches?.length > 0) {
+        setSelectedNeedId(String(data.matches[0].need_id));
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setMatchingBusy(false);
+    }
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError('');
+    if (!selectedNeedId) {
+      setError('Please run Find Matches and select an organization need.');
+      return;
+    }
+    if (deliveryMethod === 'pickup' && pickupAddress.trim().length < 5) {
+      setError('Please enter your pickup address.');
+      return;
+    }
+
+    setSubmitBusy(true);
+    try {
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('notes', notes);
+      formData.append('needId', selectedNeedId);
+      formData.append('deliveryMethod', deliveryMethod);
+      if (deliveryMethod === 'pickup') {
+        formData.append('pickupAddress', pickupAddress.trim());
+      }
+      formData.append('donorLatitude', String(coords.latitude));
+      formData.append('donorLongitude', String(coords.longitude));
+      formData.append(
+        'items',
+        JSON.stringify(items.map((it) => ({ ...it, listedQty: Number(it.listedQty) })))
+      );
+      for (const file of photos) {
+        formData.append('photos', file);
+      }
+
+      const data = await apiRequest('/api/donations', {
+        method: 'POST',
+        body: formData,
+      });
+      navigate(`/donations/${data.donation.id}`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitBusy(false);
+    }
+  }
+
+  return (
+    <div className="container py-4" style={{ maxWidth: 920 }}>
+      <h1 className="h2 mb-1">Offer a Clothing Donation</h1>
+      <p className="text-muted small mb-3">
+        List one or more clothing types, find the top-scoring nearby needs, and submit for drop-off or pickup.
+      </p>
+
+      <div className="alert alert-success border-0 bg-success-subtle text-dark small mb-4">
+        <strong>Acceptance rules:</strong> Donate clean, freshly washed, wearable clothes with working zippers and buttons. Please photograph <strong>clothes only</strong> — do not include people in uploaded photos.{' '}
+        <Link to="/rules" className="fw-semibold text-success-emphasis">
+          Read full rules
+        </Link>
+      </div>
+
+      {error && <div className="alert alert-danger py-2 small">{error}</div>}
+
+      <form onSubmit={handleSubmit} className="d-grid gap-4">
+        <div className="rw-card p-4">
+          <h2 className="h5 mb-3">1. Bundle details</h2>
+          <div className="row g-3">
+            <div className="col-md-6">
+              <label className="form-label small fw-semibold">Donation title</label>
+              <input
+                className="form-control"
+                required
+                placeholder="e.g., Clean adult cotton shirts & sarees"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </div>
+            <div className="col-md-6">
+              <label className="form-label small fw-semibold">Photos of clothes only (optional, max 5, JPEG/PNG/WebP ≤ 5 MB)</label>
+              <input
+                type="file"
+                className="form-control"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={(e) => setPhotos(Array.from(e.target.files || []).slice(0, 5))}
+              />
+            </div>
+            <div className="col-12">
+              <label className="form-label small fw-semibold">Notes (optional)</label>
+              <textarea
+                className="form-control"
+                rows={2}
+                placeholder="Any packing or timing notes for the organization"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="rw-card p-4">
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <h2 className="h5 mb-0">2. Clothing items ({items.length})</h2>
+            <button type="button" className="btn btn-sm btn-rw-outline" onClick={addItem}>
+              + Add another item type
+            </button>
+          </div>
+
+          <div className="d-grid gap-3">
+            {items.map((item, idx) => (
+              <div className="border rounded-3 p-3 bg-light" key={idx}>
+                <div className="d-flex justify-content-between align-items-center mb-2">
+                  <span className="small fw-semibold">Item group #{idx + 1}</span>
+                  {items.length > 1 && (
+                    <button
+                      type="button"
+                      className="btn btn-link btn-sm text-danger p-0 text-decoration-none"
+                      onClick={() => removeItem(idx)}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <div className="row g-2">
+                  <div className="col-6 col-md-3">
+                    <label className="form-label small mb-1">Category</label>
+                    <select className="form-select form-select-sm" value={item.category} onChange={(e) => updateItem(idx, 'category', e.target.value)}>
+                      {CATEGORY_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                  </div>
+                  <div className="col-6 col-md-2">
+                    <label className="form-label small mb-1">Size</label>
+                    <select className="form-select form-select-sm" value={item.size} onChange={(e) => updateItem(idx, 'size', e.target.value)}>
+                      {SIZE_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div className="col-6 col-md-2">
+                    <label className="form-label small mb-1">Age group</label>
+                    <select className="form-select form-select-sm" value={item.ageGroup} onChange={(e) => updateItem(idx, 'ageGroup', e.target.value)}>
+                      {AGE_GROUP_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                  </div>
+                  <div className="col-6 col-md-2">
+                    <label className="form-label small mb-1">Condition</label>
+                    <select className="form-select form-select-sm" value={item.condition} onChange={(e) => updateItem(idx, 'condition', e.target.value)}>
+                      {CONDITION_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                  </div>
+                  <div className="col-4 col-md-1">
+                    <label className="form-label small mb-1">Qty</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={500}
+                      className="form-control form-control-sm"
+                      value={item.listedQty}
+                      onChange={(e) => updateItem(idx, 'listedQty', e.target.value)}
+                    />
+                  </div>
+                  <div className="col-4 col-md-1">
+                    <label className="form-label small mb-1">Gender</label>
+                    <select className="form-select form-select-sm" value={item.gender} onChange={(e) => updateItem(idx, 'gender', e.target.value)}>
+                      {GENDER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                  </div>
+                  <div className="col-4 col-md-1">
+                    <label className="form-label small mb-1">Season</label>
+                    <select className="form-select form-select-sm" value={item.season} onChange={(e) => updateItem(idx, 'season', e.target.value)}>
+                      {SEASON_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rw-card p-4">
+          <h2 className="h5 mb-2">3. Your approximate pin &amp; ranked matches</h2>
+          <p className="text-muted small mb-3">
+            Drop a pin to score verified needs within 25 km (Size 30 · Distance 30 · Quantity 25 · Waiting time 15).
+          </p>
+          <LocationPicker latitude={coords.latitude} longitude={coords.longitude} onChange={setCoords} />
+
+          <div className="mt-3">
+            <button type="button" className="btn btn-rw-outline" onClick={findMatches} disabled={matchingBusy}>
+              {matchingBusy ? 'Scoring needs…' : 'Find best matches'}
+            </button>
+          </div>
+
+          {hasSearchedMatches && (
+            <div className="mt-3">
+              {matches.length === 0 ? (
+                <div className="alert alert-warning small">
+                  No verified needs scored ≥ 50 within 25 km for these items. You can still pick an open need below.
+                </div>
+              ) : (
+                <div className="row g-3">
+                  {matches.map((m) => {
+                    const active = String(m.need_id) === String(selectedNeedId);
+                    return (
+                      <div className="col-md-4" key={m.need_id}>
+                        <div
+                          className={`p-3 rounded-3 border h-100 ${active ? 'border-success bg-success-subtle' : 'bg-white'}`}
+                          style={{ cursor: 'pointer' }}
+                          onClick={() => setSelectedNeedId(String(m.need_id))}
+                        >
+                          <div className="d-flex justify-content-between align-items-center mb-1">
+                            <span className="badge text-bg-success fs-6">{m.score}/100</span>
+                            <span className="small text-muted">{m.distance_km} km</span>
+                          </div>
+                          <div className="fw-semibold">{m.organization_name}</div>
+                          <div className="small text-muted mb-2">{m.need_title}</div>
+                          <div className="small text-muted">
+                            Size {m.breakdown.size} · Dist {m.breakdown.distance} · Qty {m.breakdown.quantity} · Wait {m.breakdown.waiting_time}
+                          </div>
+                          <div className="small mt-2 fw-semibold text-success">
+                            {active ? '✓ Selected' : 'Click to select'}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="mt-3">
+            <label className="form-label small fw-semibold">Selected organization need</label>
+            <select
+              className="form-select"
+              required
+              value={selectedNeedId}
+              onChange={(e) => setSelectedNeedId(e.target.value)}
+            >
+              <option value="">Choose a verified organization need…</option>
+              {allOpenNeeds.map((n) => (
+                <option key={n.id} value={n.id}>
+                  {n.organization_name} — {n.title} ({formatLabel(n.category)}, {n.remaining_qty} left)
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="rw-card p-4">
+          <h2 className="h5 mb-3">4. Delivery method</h2>
+          <div className="d-flex flex-wrap gap-3 mb-3">
+            <label className="form-check">
+              <input
+                type="radio"
+                className="form-check-input"
+                name="deliveryMethod"
+                checked={deliveryMethod === 'drop_off'}
+                onChange={() => setDeliveryMethod('drop_off')}
+              />
+              <span className="form-check-label fw-semibold">Drop off at collection point (recommended)</span>
+            </label>
+            <label className="form-check">
+              <input
+                type="radio"
+                className="form-check-input"
+                name="deliveryMethod"
+                checked={deliveryMethod === 'pickup'}
+                onChange={() => setDeliveryMethod('pickup')}
+              />
+              <span className="form-check-label fw-semibold">Request approved volunteer pickup</span>
+            </label>
+          </div>
+
+          {deliveryMethod === 'pickup' && (
+            <div>
+              <label className="form-label small fw-semibold">Pickup address</label>
+              <textarea
+                className="form-control"
+                rows={2}
+                required
+                placeholder="Street, apartment/landmark — shown ONLY after an approved volunteer is assigned."
+                value={pickupAddress}
+                onChange={(e) => setPickupAddress(e.target.value)}
+              />
+            </div>
+          )}
+        </div>
+
+        <div className="d-flex justify-content-end gap-2">
+          <Link className="btn btn-outline-secondary" to="/donor">
+            Cancel
+          </Link>
+          <button type="submit" className="btn btn-rw btn-lg" disabled={submitBusy}>
+            {submitBusy ? 'Submitting…' : 'Submit donation'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
