@@ -16,8 +16,11 @@ import AdminDashboard from './pages/AdminDashboard.jsx';
 export default function App() {
   return (
     <div className="d-flex flex-column min-vh-100">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Navbar />
-      <main className="flex-grow-1 pb-5">
+      <main id="main-content" className="flex-grow-1 pb-5" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/map" element={<MapPage />} />

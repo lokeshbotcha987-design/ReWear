@@ -27,7 +27,7 @@ export default function MapPage() {
 
       <div className="row g-4">
         <div className="col-lg-8">
-          <div className="rw-card p-2">
+          <div className="rw-card p-2" role="region" aria-label="Verified collection points map">
             {loading ? (
               <div className="text-center py-5 text-muted">Loading map…</div>
             ) : (

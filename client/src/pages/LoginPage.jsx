@@ -31,31 +31,35 @@ export default function LoginPage() {
         <h1 className="h3 mb-1">Welcome back</h1>
         <p className="text-muted small mb-4">Sign in to your ReWear Connect account.</p>
 
-        {error && <div className="alert alert-danger py-2 small">{error}</div>}
+        {error && <div className="alert alert-danger py-2 small" role="alert">{error}</div>}
 
         <form onSubmit={handleSubmit} className="d-grid gap-3">
           <div>
-            <label className="form-label small fw-semibold">Email address</label>
+            <label htmlFor="login-email" className="form-label small fw-semibold">Email address</label>
             <input
+              id="login-email"
               type="email"
               className="form-control"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
             />
           </div>
           <div>
-            <label className="form-label small fw-semibold">Password</label>
+            <label htmlFor="login-password" className="form-label small fw-semibold">Password</label>
             <input
+              id="login-password"
               type="password"
               className="form-control"
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          <button type="submit" className="btn btn-rw" disabled={busy}>
+          <button type="submit" className="btn btn-rw rw-touch-btn" disabled={busy}>
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>

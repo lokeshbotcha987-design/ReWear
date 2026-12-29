@@ -22,5 +22,10 @@ const STYLE_BY_STATUS = {
 
 export default function StatusBadge({ status }) {
   const cls = STYLE_BY_STATUS[status] || 'text-bg-secondary';
-  return <span className={`badge rounded-pill px-3 py-2 fw-semibold ${cls}`}>{formatLabel(status)}</span>;
+  return (
+    <span className={`badge rounded-pill px-3 py-2 rw-status-badge ${cls}`}>
+      <span className="rw-status-dot" aria-hidden="true" />
+      <span>{formatLabel(status)}</span>
+    </span>
+  );
 }

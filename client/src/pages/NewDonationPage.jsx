@@ -147,8 +147,9 @@ export default function NewDonationPage() {
           <h2 className="h5 mb-3">1. Bundle details</h2>
           <div className="row g-3">
             <div className="col-md-6">
-              <label className="form-label small fw-semibold">Donation title</label>
+              <label htmlFor="donation-title" className="form-label small fw-semibold">Donation title</label>
               <input
+                id="donation-title"
                 className="form-control"
                 required
                 placeholder="e.g., Clean adult cotton shirts & sarees"
@@ -157,8 +158,9 @@ export default function NewDonationPage() {
               />
             </div>
             <div className="col-md-6">
-              <label className="form-label small fw-semibold">Photos of clothes only (optional, max 5, JPEG/PNG/WebP ≤ 5 MB)</label>
+              <label htmlFor="donation-photos" className="form-label small fw-semibold">Photos of clothes only (optional, max 5, JPEG/PNG/WebP ≤ 5 MB)</label>
               <input
+                id="donation-photos"
                 type="file"
                 className="form-control"
                 accept="image/jpeg,image/png,image/webp"
@@ -167,8 +169,9 @@ export default function NewDonationPage() {
               />
             </div>
             <div className="col-12">
-              <label className="form-label small fw-semibold">Notes (optional)</label>
+              <label htmlFor="donation-notes" className="form-label small fw-semibold">Notes (optional)</label>
               <textarea
+                id="donation-notes"
                 className="form-control"
                 rows={2}
                 placeholder="Any packing or timing notes for the organization"
@@ -264,9 +267,15 @@ export default function NewDonationPage() {
           <LocationPicker latitude={coords.latitude} longitude={coords.longitude} onChange={setCoords} />
 
           <div className="mt-3">
-            <button type="button" className="btn btn-rw-outline" onClick={findMatches} disabled={matchingBusy}>
+            <button type="button" className="btn btn-rw-outline rw-touch-btn" onClick={findMatches} disabled={matchingBusy}>
               {matchingBusy ? 'Scoring needs…' : 'Find best matches'}
             </button>
+          </div>
+
+          <div aria-live="polite" className="visually-hidden">
+            {hasSearchedMatches && !matchingBusy
+              ? `${matches.length} matching organization need${matches.length === 1 ? '' : 's'} found.`
+              : ''}
           </div>
 
           {hasSearchedMatches && (
@@ -281,9 +290,10 @@ export default function NewDonationPage() {
                     const active = String(m.need_id) === String(selectedNeedId);
                     return (
                       <div className="col-md-4" key={m.need_id}>
-                        <div
-                          className={`p-3 rounded-3 border h-100 ${active ? 'border-success bg-success-subtle' : 'bg-white'}`}
-                          style={{ cursor: 'pointer' }}
+                        <button
+                          type="button"
+                          aria-pressed={active}
+                          className={`rw-match-card h-100 ${active ? 'rw-match-card-active' : ''}`}
                           onClick={() => setSelectedNeedId(String(m.need_id))}
                         >
                           <div className="d-flex justify-content-between align-items-center mb-1">
@@ -296,9 +306,9 @@ export default function NewDonationPage() {
                             Size {m.breakdown.size} · Dist {m.breakdown.distance} · Qty {m.breakdown.quantity} · Wait {m.breakdown.waiting_time}
                           </div>
                           <div className="small mt-2 fw-semibold text-success">
-                            {active ? '✓ Selected' : 'Click to select'}
+                            {active ? 'Selected match' : 'Select this match'}
                           </div>
-                        </div>
+                        </button>
                       </div>
                     );
                   })}
