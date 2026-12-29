@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiRequest, formatDate, formatLabel } from '../api.js';
+import { apiRequest, formatDate } from '../api.js';
 import LocationPicker from '../components/LocationPicker.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 
@@ -45,20 +45,6 @@ export default function AdminDashboard() {
     }
   }
 
-  async function reviewVolunteer(id, status) {
-    setNotice('');
-    try {
-      await apiRequest(`/api/admin/volunteers/${id}/review`, {
-        method: 'PATCH',
-        body: { status },
-      });
-      setNotice(`Volunteer marked ${status}.`);
-      await load();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
   async function addPointForOrg(e) {
     e.preventDefault();
     setNotice('');
@@ -88,7 +74,7 @@ export default function AdminDashboard() {
       <div className="mb-4">
         <h1 className="h2 mb-1">Admin Dashboard</h1>
         <p className="text-muted small mb-0">
-          Verify organizations, approve volunteers, add collection points, and review reported listings.
+          Verify organizations, add collection points, and review reported listings.
         </p>
       </div>
 
@@ -96,25 +82,19 @@ export default function AdminDashboard() {
       {notice && <div className="alert alert-success py-2 small">{notice}</div>}
 
       <div className="row g-3 mb-4">
-        <div className="col-6 col-md-3">
+        <div className="col-12 col-md-4">
           <div className="rw-stat-card">
             <div className="rw-stat-value">{impact.verified_organizations ?? 0}</div>
             <div className="small text-muted">Verified orgs</div>
           </div>
         </div>
-        <div className="col-6 col-md-3">
-          <div className="rw-stat-card">
-            <div className="rw-stat-value">{impact.approved_volunteers ?? 0}</div>
-            <div className="small text-muted">Approved volunteers</div>
-          </div>
-        </div>
-        <div className="col-6 col-md-3">
+        <div className="col-6 col-md-4">
           <div className="rw-stat-card">
             <div className="rw-stat-value">{impact.items_accepted ?? 0}</div>
             <div className="small text-muted">Items accepted</div>
           </div>
         </div>
-        <div className="col-6 col-md-3">
+        <div className="col-6 col-md-4">
           <div className="rw-stat-card">
             <div className="rw-stat-value">{impact.items_distributed ?? 0}</div>
             <div className="small text-muted">Items distributed</div>
@@ -198,50 +178,6 @@ export default function AdminDashboard() {
           </div>
         </form>
       )}
-
-      <div className="rw-card p-3 mb-4">
-        <h2 className="h5 mb-3">Volunteers</h2>
-        <div className="table-responsive">
-          <table className="table align-middle mb-0">
-            <thead className="table-light">
-              <tr>
-                <th>Volunteer</th>
-                <th>Service Area</th>
-                <th>Vehicle</th>
-                <th>Status</th>
-                <th className="text-end">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(overview?.volunteers || []).map((v) => (
-                <tr key={v.id}>
-                  <td>
-                    <div className="fw-semibold">{v.name}</div>
-                    <div className="small text-muted">{v.email}</div>
-                  </td>
-                  <td className="small">{v.service_area || '—'}</td>
-                  <td className="small">{formatLabel(v.vehicle_type)}</td>
-                  <td><StatusBadge status={v.approval_status} /></td>
-                  <td className="text-end">
-                    <div className="d-flex justify-content-end gap-2">
-                      {v.approval_status !== 'approved' && (
-                        <button type="button" className="btn btn-sm btn-rw" onClick={() => reviewVolunteer(v.id, 'approved')}>
-                          Approve
-                        </button>
-                      )}
-                      {v.approval_status === 'pending' && (
-                        <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => reviewVolunteer(v.id, 'rejected')}>
-                          Reject
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
 
       <div className="rw-card p-3">
         <h2 className="h5 mb-3">Reported listings ({overview?.reportedDonations?.length || 0})</h2>

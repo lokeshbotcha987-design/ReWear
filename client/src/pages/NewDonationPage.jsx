@@ -33,8 +33,7 @@ export default function NewDonationPage() {
   const [matches, setMatches] = useState([]);
   const [allOpenNeeds, setAllOpenNeeds] = useState([]);
   const [selectedNeedId, setSelectedNeedId] = useState('');
-  const [deliveryMethod, setDeliveryMethod] = useState('drop_off');
-  const [pickupAddress, setPickupAddress] = useState('');
+  const deliveryMethod = 'drop_off';
   const [matchingBusy, setMatchingBusy] = useState(false);
   const [hasSearchedMatches, setHasSearchedMatches] = useState(false);
   const [submitBusy, setSubmitBusy] = useState(false);
@@ -89,10 +88,6 @@ export default function NewDonationPage() {
       setError('Please run Find Matches and select an organization need.');
       return;
     }
-    if (deliveryMethod === 'pickup' && pickupAddress.trim().length < 5) {
-      setError('Please enter your pickup address.');
-      return;
-    }
 
     setSubmitBusy(true);
     try {
@@ -101,9 +96,6 @@ export default function NewDonationPage() {
       formData.append('notes', notes);
       formData.append('needId', selectedNeedId);
       formData.append('deliveryMethod', deliveryMethod);
-      if (deliveryMethod === 'pickup') {
-        formData.append('pickupAddress', pickupAddress.trim());
-      }
       formData.append('donorLatitude', String(coords.latitude));
       formData.append('donorLongitude', String(coords.longitude));
       formData.append(
@@ -130,7 +122,7 @@ export default function NewDonationPage() {
     <div className="container py-4" style={{ maxWidth: 920 }}>
       <h1 className="h2 mb-1">Offer a Clothing Donation</h1>
       <p className="text-muted small mb-3">
-        List one or more clothing types, find the top-scoring nearby needs, and submit for drop-off or pickup.
+        List one or more clothing types, find the top-scoring nearby needs, and drop off at the verified collection point.
       </p>
 
       <div className="alert alert-success border-0 bg-success-subtle text-dark small mb-4">
@@ -336,43 +328,10 @@ export default function NewDonationPage() {
         </div>
 
         <div className="rw-card p-4">
-          <h2 className="h5 mb-3">4. Delivery method</h2>
-          <div className="d-flex flex-wrap gap-3 mb-3">
-            <label className="form-check">
-              <input
-                type="radio"
-                className="form-check-input"
-                name="deliveryMethod"
-                checked={deliveryMethod === 'drop_off'}
-                onChange={() => setDeliveryMethod('drop_off')}
-              />
-              <span className="form-check-label fw-semibold">Drop off at collection point (recommended)</span>
-            </label>
-            <label className="form-check">
-              <input
-                type="radio"
-                className="form-check-input"
-                name="deliveryMethod"
-                checked={deliveryMethod === 'pickup'}
-                onChange={() => setDeliveryMethod('pickup')}
-              />
-              <span className="form-check-label fw-semibold">Request approved volunteer pickup</span>
-            </label>
-          </div>
-
-          {deliveryMethod === 'pickup' && (
-            <div>
-              <label className="form-label small fw-semibold">Pickup address</label>
-              <textarea
-                className="form-control"
-                rows={2}
-                required
-                placeholder="Street, apartment/landmark — shown ONLY after an approved volunteer is assigned."
-                value={pickupAddress}
-                onChange={(e) => setPickupAddress(e.target.value)}
-              />
-            </div>
-          )}
+          <h2 className="h5 mb-2">4. Delivery method</h2>
+          <p className="small text-muted mb-0">
+            <strong>Drop off at the verified collection point</strong> once the organization accepts your donation.
+          </p>
         </div>
 
         <div className="d-flex justify-content-end gap-2">

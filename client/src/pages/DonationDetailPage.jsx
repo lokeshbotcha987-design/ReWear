@@ -375,18 +375,6 @@ export default function DonationDetailPage() {
             </div>
           )}
 
-          {user?.role === 'volunteer' && allowedNextStatuses.includes('collected') && (
-            <div className="rw-card p-4">
-              <h2 className="h5 mb-2">Pickup action</h2>
-              <button
-                type="button"
-                className="btn btn-rw"
-                onClick={() => runAction(`/api/pickups/${id}/collect`, { note: 'Collected from donor.' })}
-              >
-                Mark collected
-              </button>
-            </div>
-          )}
         </div>
 
         <div className="col-lg-4 d-grid gap-4 align-content-start">
@@ -408,12 +396,6 @@ export default function DonationDetailPage() {
                   <div className="text-muted">Pickup address</div>
                   <div className="fw-semibold">{donation.pickup_address}</div>
                   {donation.donor_phone && <div className="text-muted">Phone: {donation.donor_phone}</div>}
-                </div>
-              )}
-              {donation.volunteer_name && (
-                <div>
-                  <div className="text-muted">Assigned volunteer</div>
-                  <div className="fw-semibold">{donation.volunteer_name}</div>
                 </div>
               )}
               {donation.notes && (

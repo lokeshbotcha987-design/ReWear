@@ -10,7 +10,6 @@ import DonorDashboard from './pages/DonorDashboard.jsx';
 import NewDonationPage from './pages/NewDonationPage.jsx';
 import DonationDetailPage from './pages/DonationDetailPage.jsx';
 import OrgDashboard from './pages/OrgDashboard.jsx';
-import VolunteerDashboard from './pages/VolunteerDashboard.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
 
 export default function App() {
@@ -57,14 +56,6 @@ export default function App() {
             element={
               <ProtectedRoute roles={['organization']}>
                 <OrgDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/volunteer"
-            element={
-              <ProtectedRoute roles={['volunteer']}>
-                <VolunteerDashboard />
               </ProtectedRoute>
             }
           />

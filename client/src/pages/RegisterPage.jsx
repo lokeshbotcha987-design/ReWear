@@ -15,8 +15,6 @@ export default function RegisterPage() {
   const [registrationNumber, setRegistrationNumber] = useState('');
   const [description, setDescription] = useState('');
   const [acceptedConditions, setAcceptedConditions] = useState(['new', 'like_new', 'good']);
-  const [serviceArea, setServiceArea] = useState('');
-  const [vehicleType, setVehicleType] = useState('two_wheeler');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -45,12 +43,6 @@ export default function RegisterPage() {
               acceptedConditions: acceptedConditions.length > 0 ? acceptedConditions : ['good'],
             }
           : {}),
-        ...(role === 'volunteer'
-          ? {
-              serviceArea,
-              vehicleType,
-            }
-          : {}),
       };
       const user = await register(payload);
       navigate(dashboardPathForRole(user.role));
@@ -65,7 +57,7 @@ export default function RegisterPage() {
     <div className="container py-4 py-md-5" style={{ maxWidth: 560 }}>
       <div className="rw-card p-4">
         <h1 className="h3 mb-1">Create an account</h1>
-        <p className="text-muted small mb-4">Join as a donor, organization, or volunteer.</p>
+        <p className="text-muted small mb-4">Join as a donor or organization.</p>
 
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
 
@@ -76,7 +68,6 @@ export default function RegisterPage() {
               {[
                 { id: 'donor', label: 'Donor' },
                 { id: 'organization', label: 'Organization' },
-                { id: 'volunteer', label: 'Volunteer' },
               ].map((opt) => (
                 <button
                   key={opt.id}
@@ -163,32 +154,7 @@ export default function RegisterPage() {
             </div>
           )}
 
-          {role === 'volunteer' && (
-            <div className="border rounded-3 p-3 bg-light d-grid gap-2">
-              <div className="small fw-semibold text-success">
-                Volunteer details (approved by admin before pickups)
-              </div>
-              <input
-                className="form-control"
-                placeholder="Service area / neighborhood"
-                value={serviceArea}
-                onChange={(e) => setServiceArea(e.target.value)}
-              />
-              <select
-                className="form-select"
-                value={vehicleType}
-                onChange={(e) => setVehicleType(e.target.value)}
-              >
-                <option value="foot">On foot</option>
-                <option value="bicycle">Bicycle</option>
-                <option value="two_wheeler">Two-wheeler</option>
-                <option value="car">Car</option>
-                <option value="van">Van</option>
-              </select>
-            </div>
-          )}
-
-          <button type="submit" className="btn btn-rw" disabled={busy}>
+          <button type="submit" className="btn btn-rw rw-touch-btn" disabled={busy}>
             {busy ? 'Creating account…' : 'Create account'}
           </button>
         </form>

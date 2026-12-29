@@ -97,8 +97,6 @@ export function dashboardPathForRole(role) {
       return '/donor';
     case 'organization':
       return '/org';
-    case 'volunteer':
-      return '/volunteer';
     case 'admin':
       return '/admin';
     default:

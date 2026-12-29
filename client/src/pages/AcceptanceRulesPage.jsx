@@ -39,7 +39,6 @@ export default function AcceptanceRulesPage() {
         <ul className="mb-0 d-grid gap-2 text-muted">
           <li>We never store recipient names or photographs. Distribution records track counts, date, and program only.</li>
           <li>Please upload photos of garments laid flat or folded — never include people’s faces.</li>
-          <li>Home pickup is optional and offered only through manually approved volunteers. Your address is hidden until a volunteer is assigned.</li>
         </ul>
       </div>
 

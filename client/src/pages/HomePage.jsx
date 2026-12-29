@@ -63,7 +63,7 @@ export default function HomePage() {
                 {[
                   'Verified organization posts a specific clothing need',
                   'Donor lists items & picks a top-scoring match (≥ 50/100)',
-                  'Drop off at the collection point or request volunteer pickup',
+                  'Drop off at the verified collection point',
                   'Organization inspects, sorts & records distribution counts',
                   'Donor tracks the full status timeline to Distributed',
                 ].map((step, idx) => (
