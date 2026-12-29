@@ -4,6 +4,7 @@
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
   NEW.updated_at := now();
@@ -40,7 +41,8 @@ CREATE TRIGGER trg_donation_items_updated_at BEFORE UPDATE ON donation_items
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- Calculated totals per need (committed + received/accepted + remaining)
-CREATE OR REPLACE VIEW v_need_totals AS
+CREATE OR REPLACE VIEW v_need_totals
+WITH (security_invoker = true) AS
 SELECT
   n.id AS need_id,
   n.organization_id,
@@ -73,7 +75,8 @@ LEFT JOIN donation_items di
 GROUP BY n.id, n.organization_id, n.quantity_needed;
 
 -- Calculated sorted inventory available per organization and clothing attributes
-CREATE OR REPLACE VIEW v_inventory_by_org AS
+CREATE OR REPLACE VIEW v_inventory_by_org
+WITH (security_invoker = true) AS
 SELECT
   d.organization_id,
   di.category,
@@ -100,7 +103,8 @@ GROUP BY
   di.condition;
 
 -- Platform-wide impact summary derived purely from item counts
-CREATE OR REPLACE VIEW v_impact_summary AS
+CREATE OR REPLACE VIEW v_impact_summary
+WITH (security_invoker = true) AS
 SELECT
   (SELECT COUNT(*)::integer FROM organizations WHERE verification_status = 'verified') AS verified_organizations,
   (SELECT COUNT(*)::integer FROM volunteer_profiles WHERE approval_status = 'approved') AS approved_volunteers,
