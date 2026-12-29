@@ -12,6 +12,7 @@ export default function RegisterPage() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [organizationName, setOrganizationName] = useState('');
+  const [organizationType, setOrganizationType] = useState('orphanage');
   const [registrationNumber, setRegistrationNumber] = useState('');
   const [description, setDescription] = useState('');
   const [acceptedConditions, setAcceptedConditions] = useState(['new', 'like_new', 'good']);
@@ -38,6 +39,7 @@ export default function RegisterPage() {
         ...(role === 'organization'
           ? {
               organizationName,
+              organizationType,
               registrationNumber,
               description,
               acceptedConditions: acceptedConditions.length > 0 ? acceptedConditions : ['good'],
@@ -117,10 +119,20 @@ export default function RegisterPage() {
               <input
                 className="form-control"
                 required
-                placeholder="Organization / NGO name"
+                placeholder="Organization / Home name"
                 value={organizationName}
                 onChange={(e) => setOrganizationName(e.target.value)}
               />
+              <select
+                className="form-select"
+                aria-label="Organization type"
+                value={organizationType}
+                onChange={(e) => setOrganizationType(e.target.value)}
+              >
+                <option value="orphanage">Orphanage</option>
+                <option value="old_age_home">Old-Age Home</option>
+                <option value="community_shelter">Community Shelter / NGO</option>
+              </select>
               <input
                 className="form-control"
                 required

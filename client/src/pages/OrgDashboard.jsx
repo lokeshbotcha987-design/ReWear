@@ -122,10 +122,19 @@ export default function OrgDashboard() {
 
   return (
     <div className="container py-4">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
-          <h1 className="h2 mb-1">{org?.name || 'Organization Dashboard'}</h1>
-          <p className="text-muted small mb-0">Manage needs, donations, inventory, and collection points.</p>
+      <div className="rw-cloth-banner mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div className="d-flex align-items-center gap-3">
+          <span className="rw-cloth-icon-badge" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
+            </svg>
+          </span>
+          <div>
+            <h1 className="h2 mb-1 text-white">{org?.name || 'Organization Dashboard'}</h1>
+            <p className="mb-0 small" style={{ opacity: 0.92 }}>
+              Manage clothing needs, incoming bundles, sorted inventory, and drop-off points.
+            </p>
+          </div>
         </div>
         {org && <StatusBadge status={org.verification_status} />}
       </div>

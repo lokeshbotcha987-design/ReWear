@@ -71,11 +71,21 @@ export default function AdminDashboard() {
 
   return (
     <div className="container py-4">
-      <div className="mb-4">
-        <h1 className="h2 mb-1">Admin Dashboard</h1>
-        <p className="text-muted small mb-0">
-          Verify organizations, add collection points, and review reported listings.
-        </p>
+      <div className="rw-cloth-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div className="d-flex align-items-center gap-3">
+          <span className="rw-cloth-icon-badge" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </span>
+          <div>
+            <h1 className="h2 mb-1 text-white">Admin Dashboard</h1>
+            <p className="mb-0 small" style={{ opacity: 0.92 }}>
+              Verify orphanages, old-age homes &amp; shelters, manage collection points, and review listings.
+            </p>
+          </div>
+        </div>
       </div>
 
       {error && <div className="alert alert-danger py-2 small">{error}</div>}
@@ -83,21 +93,21 @@ export default function AdminDashboard() {
 
       <div className="row g-3 mb-4">
         <div className="col-12 col-md-4">
-          <div className="rw-stat-card">
+          <div className="rw-stat-card rw-stat-card-cloth">
             <div className="rw-stat-value">{impact.verified_organizations ?? 0}</div>
-            <div className="small text-muted">Verified orgs</div>
+            <div className="small text-muted">Verified homes &amp; orgs</div>
           </div>
         </div>
         <div className="col-6 col-md-4">
-          <div className="rw-stat-card">
+          <div className="rw-stat-card rw-stat-card-cloth rw-stat-card-clay">
             <div className="rw-stat-value">{impact.items_accepted ?? 0}</div>
-            <div className="small text-muted">Items accepted</div>
+            <div className="small text-muted">Garments accepted</div>
           </div>
         </div>
         <div className="col-6 col-md-4">
-          <div className="rw-stat-card">
+          <div className="rw-stat-card rw-stat-card-cloth rw-stat-card-indigo">
             <div className="rw-stat-value">{impact.items_distributed ?? 0}</div>
-            <div className="small text-muted">Items distributed</div>
+            <div className="small text-muted">Garments distributed</div>
           </div>
         </div>
       </div>

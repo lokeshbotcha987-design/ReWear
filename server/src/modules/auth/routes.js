@@ -23,6 +23,7 @@ const registerSchema = z.object({
   role: z.enum(['donor', 'organization', 'volunteer']),
   // Optional organization fields when role === 'organization'
   organizationName: z.string().trim().min(2).max(150).optional(),
+  organizationType: z.enum(['orphanage', 'old_age_home', 'community_shelter']).optional().default('community_shelter'),
   registrationNumber: z.string().trim().min(2).max(80).optional(),
   description: z.string().trim().max(1000).optional(),
   acceptedConditions: z.array(z.enum(CONDITIONS)).min(1).optional(),
@@ -68,11 +69,12 @@ router.post(
 
       if (input.role === 'organization') {
         const orgRes = await client.query(
-          `INSERT INTO organizations (name, description, registration_number, contact_email, contact_phone, accepted_conditions)
-           VALUES ($1, $2, $3, $4, $5, $6)
-           RETURNING id, name, verification_status, accepted_conditions`,
+          `INSERT INTO organizations (name, organization_type, description, registration_number, contact_email, contact_phone, accepted_conditions)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)
+           RETURNING id, name, organization_type, verification_status, accepted_conditions`,
           [
             input.organizationName,
+            input.organizationType || 'community_shelter',
             input.description || '',
             input.registrationNumber,
             input.email,

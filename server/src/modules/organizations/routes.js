@@ -31,6 +31,7 @@ router.get(
          cp.id,
          cp.organization_id,
          o.name AS organization_name,
+         o.organization_type,
          o.accepted_conditions,
          cp.name,
          cp.address,
@@ -41,7 +42,7 @@ router.get(
        JOIN organizations o ON o.id = cp.organization_id
        WHERE cp.is_active = true
          AND o.verification_status = 'verified'
-       ORDER BY o.name ASC, cp.name ASC`
+       ORDER BY o.organization_type ASC, o.name ASC, cp.name ASC`
     );
     return res.json({
       points: result.rows.map((r) => ({
@@ -73,7 +74,7 @@ router.get(
       throw new HttpError(404, 'Organization profile not found.');
     }
     const orgRes = await query(
-      `SELECT id, name, description, registration_number, contact_email, contact_phone,
+      `SELECT id, name, organization_type, description, registration_number, contact_email, contact_phone,
               verification_status, verified_at, rejection_reason, accepted_conditions, created_at
        FROM organizations WHERE id = $1`,
       [req.user.organizationId]

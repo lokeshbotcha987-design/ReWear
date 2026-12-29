@@ -52,7 +52,7 @@ router.get(
 
     const result = await query(
       `SELECT
-         n.id, n.organization_id, o.name AS organization_name,
+         n.id, n.organization_id, o.name AS organization_name, o.organization_type,
          n.point_id, cp.name AS point_name, cp.address AS point_address, cp.hours AS point_hours,
          cp.latitude, cp.longitude,
          n.title, n.category, n.age_group, n.gender, n.season,

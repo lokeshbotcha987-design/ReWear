@@ -30,10 +30,160 @@ html {
 body {
   font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background-color: var(--rw-bg);
+  /* Subtle woven linen-cloth texture */
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(31, 90, 69, 0.025) 0px,
+      rgba(31, 90, 69, 0.025) 1px,
+      transparent 1px,
+      transparent 12px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(184, 83, 36, 0.02) 0px,
+      rgba(184, 83, 36, 0.02) 1px,
+      transparent 1px,
+      transparent 12px
+    );
   color: var(--rw-ink);
   min-height: 100vh;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Cloth-themed dashboard header banner with woven twill + stitched seam */
+.rw-cloth-banner {
+  position: relative;
+  border-radius: var(--rw-radius-lg);
+  padding: 1.5rem 1.75rem;
+  color: #f8faf8;
+  background-color: var(--rw-forest);
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.045) 0px,
+      rgba(255, 255, 255, 0.045) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    linear-gradient(135deg, #164433 0%, #1f5a45 55%, #2e7157 100%);
+  box-shadow: var(--rw-shadow-md);
+  overflow: hidden;
+}
+
+.rw-cloth-banner::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.28);
+  border-radius: calc(var(--rw-radius-lg) - 6px);
+  pointer-events: none;
+}
+
+.rw-cloth-banner > * {
+  position: relative;
+  z-index: 1;
+}
+
+.rw-cloth-icon-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+/* Woven swatch accent on dashboard stat cards */
+.rw-stat-card-cloth {
+  position: relative;
+  overflow: hidden;
+  border-top: 4px solid var(--rw-forest);
+}
+
+.rw-stat-card-clay {
+  border-top-color: var(--rw-clay);
+}
+
+.rw-stat-card-indigo {
+  border-top-color: #2d5a8a;
+}
+
+/* Organization type badges & map legend */
+.rw-pill-orphanage {
+  background-color: #fbeee7;
+  color: #8a3813;
+  border: 1px solid #f0cbb8;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rw-pill-old-age {
+  background-color: #e8f0f8;
+  color: #1f446b;
+  border: 1px solid #bdd2e8;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rw-pill-shelter {
+  background-color: #e4efe9;
+  color: #153e2f;
+  border: 1px solid #bdd7ca;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rw-pin-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.rw-filter-pill {
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1.5px solid var(--rw-border);
+  background: var(--rw-surface);
+  color: var(--rw-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  transition: background-color var(--rw-transition), border-color var(--rw-transition), color var(--rw-transition);
+}
+
+.rw-filter-pill:hover {
+  border-color: var(--rw-forest);
+  background: var(--rw-forest-soft);
+}
+
+.rw-filter-pill-active {
+  background: var(--rw-forest);
+  border-color: var(--rw-forest);
+  color: #fff;
+}
+
+.rw-filter-pill-active:hover {
+  background: var(--rw-forest-dark);
+  color: #fff;
+}
+
+.rw-custom-marker {
+  background: transparent;
+  border: none;
 }
 
 h1, h2, h3, .rw-brand {
