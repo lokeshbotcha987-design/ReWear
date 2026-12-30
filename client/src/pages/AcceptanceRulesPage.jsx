@@ -9,6 +9,33 @@ export default function AcceptanceRulesPage() {
       </p>
 
       <div className="row g-3 mb-4">
+        <div className="col-sm-6">
+          <figure className="rw-card overflow-hidden mb-0">
+            <img
+              src="/images/donation-bundle.jpg"
+              alt="Neatly folded clean garments packed inside a cardboard donation box"
+              className="rw-rules-photo"
+            />
+            <figcaption className="small text-muted px-3 py-2">
+              Fold clean, dry everyday clothes neatly before drop-off.
+            </figcaption>
+          </figure>
+        </div>
+        <div className="col-sm-6">
+          <figure className="rw-card overflow-hidden mb-0">
+            <img
+              src="/images/sorting-rack.jpg"
+              alt="Freshly pressed shirts and trousers hung neatly by category"
+              className="rw-rules-photo"
+            />
+            <figcaption className="small text-muted px-3 py-2">
+              Group similar categories together to speed up inspection.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div className="row g-3 mb-4">
         <div className="col-md-6">
           <div className="rw-card p-4 h-100 border-success">
             <h2 className="h5 text-success mb-3">Please donate</h2>
