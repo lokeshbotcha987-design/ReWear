@@ -49,7 +49,7 @@ export default function HomePage() {
                     </svg>
                   </Link>
                   <Link className="btn btn-outline-light btn-lg px-4" to="/map">
-                    View drop-off map
+                    View homes on map
                   </Link>
                 </>
               )}
@@ -156,7 +156,7 @@ export default function HomePage() {
             <p className="text-muted mb-0 small">Posted by admin-verified organizations in the district.</p>
           </div>
           <Link className="btn btn-sm btn-rw-outline rw-touch-btn d-inline-flex align-items-center px-3" to="/map">
-            Explore collection points
+            Explore homes on map
           </Link>
         </div>
 

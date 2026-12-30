@@ -48,11 +48,6 @@ export default function Navbar() {
         <div className="collapse navbar-collapse" id="rwNav">
           <ul className="navbar-nav me-auto mb-2 mb-lg-0 gap-1 ms-lg-3">
             <li className="nav-item">
-              <NavLink className="nav-link rw-nav-link" to="/map">
-                Collection Map
-              </NavLink>
-            </li>
-            <li className="nav-item">
               <NavLink className="nav-link rw-nav-link" to="/rules">
                 Acceptance Rules
               </NavLink>

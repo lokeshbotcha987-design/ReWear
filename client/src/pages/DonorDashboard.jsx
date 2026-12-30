@@ -35,9 +35,6 @@ export default function DonorDashboard() {
           </div>
         </div>
         <div className="d-flex flex-wrap gap-2">
-          <Link className="btn btn-outline-light rw-touch-btn d-inline-flex align-items-center" to="/map">
-            Find Homes on Map
-          </Link>
           <Link className="btn btn-rw-accent rw-touch-btn d-inline-flex align-items-center" to="/donate">
             + New Donation
           </Link>
