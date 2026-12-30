@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest, dashboardPathForRole, formatLabel } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { estimateCircularImpact } from '../utils/researchAlgorithms.js';
 
 const LOOP_STEPS = [
   'Verified home posts a specific clothing need',
@@ -140,7 +141,7 @@ export default function HomePage() {
       </section>
 
       {/* Impact Stats */}
-      <section className="row g-3 mb-5" aria-label="Live platform impact summary">
+      <section className="row g-3 mb-4" aria-label="Live platform impact summary">
         <div className="col-6 col-md-3">
           <div className="rw-stat-card h-100">
             <div className="rw-stat-value">{impact?.verified_organizations ?? 0}</div>
@@ -166,6 +167,36 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Research-enhanced circular impact & features banner */}
+      {(() => {
+        const circular = estimateCircularImpact(
+          impact?.items_distributed || impact?.items_accepted || impact?.items_listed || 0
+        );
+        return (
+          <section className="rw-card p-3 p-md-4 mb-5 border-success-subtle" aria-label="Research-enhanced sustainability and integrity features">
+            <div className="row g-3 align-items-center">
+              <div className="col-lg-8">
+                <div className="d-flex flex-wrap gap-1 mb-2">
+                  <span className="badge rw-soft-pill px-2 py-1">SHA-256 Audit Ledger</span>
+                  <span className="badge rw-pill-old-age px-2 py-1">Blinded Tokens</span>
+                  <span className="badge rw-pill-orphanage px-2 py-1">TOPSIS Ranking</span>
+                  <span className="badge rw-soft-pill px-2 py-1">Reuse Advisor</span>
+                </div>
+                <div className="fw-semibold mb-1">Research-Enhanced Features (Live)</div>
+                <div className="small text-muted">
+                  Est. <strong>{circular.landfillKg} kg</strong> diverted from landfill · <strong>{circular.co2SavedKg} kg CO₂e</strong> saved · <strong>{circular.waterSavedLiters.toLocaleString()} L</strong> water saved (Xie et al., 2021).
+                </div>
+              </div>
+              <div className="col-lg-4 text-lg-end">
+                <Link className="btn btn-sm btn-rw rw-touch-btn d-inline-flex align-items-center px-3" to="/research">
+                  Open Research Lab →
+                </Link>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Single editorial feature visual */}
       <section className="rw-card overflow-hidden mb-5" aria-labelledby="share-heading">

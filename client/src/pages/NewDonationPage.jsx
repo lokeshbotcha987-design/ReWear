@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AGE_GROUP_OPTIONS,
@@ -11,6 +11,11 @@ import {
   SIZE_OPTIONS,
 } from '../api.js';
 import LocationPicker from '../components/LocationPicker.jsx';
+import {
+  classifyReuseRecommendation,
+  inspectPhotoQuality,
+  rankCandidatesTopsis,
+} from '../utils/researchAlgorithms.js';
 
 const emptyItem = () => ({
   category: 'shirt',
@@ -38,6 +43,20 @@ export default function NewDonationPage() {
   const [hasSearchedMatches, setHasSearchedMatches] = useState(false);
   const [submitBusy, setSubmitBusy] = useState(false);
   const [error, setError] = useState('');
+  const [rankMode, setRankMode] = useState('weighted');
+  const [photoChecks, setPhotoChecks] = useState([]);
+
+  const displayedMatches = useMemo(() => {
+    if (rankMode !== 'topsis' || matches.length === 0) return matches;
+    const candidates = matches.map((m) => ({
+      ...m,
+      size: m.breakdown.size,
+      distance: m.breakdown.distance,
+      quantity: m.breakdown.quantity,
+      waiting_time: m.breakdown.waiting_time,
+    }));
+    return rankCandidatesTopsis(candidates);
+  }, [matches, rankMode]);
 
   useEffect(() => {
     apiRequest('/api/needs?status=open')
@@ -157,8 +176,25 @@ export default function NewDonationPage() {
                 className="form-control"
                 accept="image/jpeg,image/png,image/webp"
                 multiple
-                onChange={(e) => setPhotos(Array.from(e.target.files || []).slice(0, 5))}
+                onChange={async (e) => {
+                  const files = Array.from(e.target.files || []).slice(0, 5);
+                  setPhotos(files);
+                  const reports = await Promise.all(files.map(inspectPhotoQuality));
+                  setPhotoChecks(reports);
+                }}
               />
+              {photoChecks.length > 0 && (
+                <div className="d-grid gap-1 mt-1">
+                  {photoChecks.map((pc, i) => (
+                    <div
+                      key={`${pc.name}-${i}`}
+                      className={`small ${pc.ok ? 'text-success' : 'text-warning-emphasis'}`}
+                    >
+                      {pc.ok ? '✓' : '⚠'} {pc.name}: {pc.message}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="col-12">
               <label htmlFor="donation-notes" className="form-label small fw-semibold">Notes (optional)</label>
@@ -246,6 +282,21 @@ export default function NewDonationPage() {
                     </select>
                   </div>
                 </div>
+                {(() => {
+                  const rec = classifyReuseRecommendation({
+                    category: item.category,
+                    condition: item.condition,
+                    ageGroup: item.ageGroup,
+                    isClean: true,
+                    damage: 'none',
+                  });
+                  return (
+                    <div className="small mt-2 d-flex flex-wrap align-items-center gap-2">
+                      <span className={`badge rounded-pill px-2 py-1 ${rec.badgeClass}`}>{rec.label}</span>
+                      <span className="text-muted">Suggested: {rec.destination}</span>
+                    </div>
+                  );
+                })()}
               </div>
             ))}
           </div>
@@ -258,10 +309,26 @@ export default function NewDonationPage() {
           </p>
           <LocationPicker latitude={coords.latitude} longitude={coords.longitude} onChange={setCoords} />
 
-          <div className="mt-3">
+          <div className="mt-3 d-flex flex-wrap align-items-center gap-2">
             <button type="button" className="btn btn-rw-outline rw-touch-btn" onClick={findMatches} disabled={matchingBusy}>
               {matchingBusy ? 'Scoring needs…' : 'Find best matches'}
             </button>
+            <div className="btn-group btn-group-sm" role="group" aria-label="Ranking algorithm">
+              <button
+                type="button"
+                className={`btn ${rankMode === 'weighted' ? 'btn-rw' : 'btn-outline-secondary'}`}
+                onClick={() => setRankMode('weighted')}
+              >
+                100-pt Weighted
+              </button>
+              <button
+                type="button"
+                className={`btn ${rankMode === 'topsis' ? 'btn-rw' : 'btn-outline-secondary'}`}
+                onClick={() => setRankMode('topsis')}
+              >
+                TOPSIS (C*)
+              </button>
+            </div>
           </div>
 
           <div aria-live="polite" className="visually-hidden">
@@ -278,7 +345,7 @@ export default function NewDonationPage() {
                 </div>
               ) : (
                 <div className="row g-3">
-                  {matches.map((m) => {
+                  {displayedMatches.map((m) => {
                     const active = String(m.need_id) === String(selectedNeedId);
                     return (
                       <div className="col-md-4" key={m.need_id}>
@@ -289,7 +356,11 @@ export default function NewDonationPage() {
                           onClick={() => setSelectedNeedId(String(m.need_id))}
                         >
                           <div className="d-flex justify-content-between align-items-center mb-1">
-                            <span className="badge text-bg-success fs-6">{m.score}/100</span>
+                            <span className="badge text-bg-success fs-6">
+                              {rankMode === 'topsis' && m.topsis
+                                ? `C* ${m.topsis.closeness.toFixed(3)}`
+                                : `${m.score}/100`}
+                            </span>
                             <span className="small text-muted">{m.distance_km} km</span>
                           </div>
                           <div className="fw-semibold">{m.organization_name}</div>

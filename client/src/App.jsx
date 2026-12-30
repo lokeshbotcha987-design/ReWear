@@ -11,6 +11,7 @@ import NewDonationPage from './pages/NewDonationPage.jsx';
 import DonationDetailPage from './pages/DonationDetailPage.jsx';
 import OrgDashboard from './pages/OrgDashboard.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
+import ResearchHubPage from './pages/ResearchHubPage.jsx';
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/map" element={<MapPage />} />
           <Route path="/rules" element={<AcceptanceRulesPage />} />
+          <Route path="/research" element={<ResearchHubPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 

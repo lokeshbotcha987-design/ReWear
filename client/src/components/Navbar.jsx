@@ -52,6 +52,11 @@ export default function Navbar() {
                 Acceptance Rules
               </NavLink>
             </li>
+            <li className="nav-item">
+              <NavLink className="nav-link rw-nav-link" to="/research">
+                Research Lab
+              </NavLink>
+            </li>
             {user && (
               <li className="nav-item">
                 <NavLink className="nav-link rw-nav-link" to={dashboardPathForRole(user.role)}>

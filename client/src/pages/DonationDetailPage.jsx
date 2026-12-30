@@ -4,6 +4,7 @@ import { apiRequest, dashboardPathForRole, formatLabel } from '../api.js';
 import StatusBadge from '../components/StatusBadge.jsx';
 import StatusTimeline from '../components/StatusTimeline.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { buildHashChain, computeBlindToken, verifyHashChain } from '../utils/researchAlgorithms.js';
 
 export default function DonationDetailPage() {
   const { id } = useParams();
@@ -18,12 +19,25 @@ export default function DonationDetailPage() {
   const [distDate, setDistDate] = useState(new Date().toISOString().slice(0, 10));
   const [distCounts, setDistCounts] = useState({});
   const [reportReason, setReportReason] = useState('');
+  const [ledgerInfo, setLedgerInfo] = useState(null);
 
   const load = useCallback(async () => {
     setError('');
     try {
       const res = await apiRequest(`/api/donations/${id}`);
       setData(res);
+      if (Array.isArray(res.history) && res.history.length > 0) {
+        const chain = await buildHashChain(res.history, res.donation?.id || id);
+        const check = await verifyHashChain(chain);
+        const tok = await computeBlindToken({
+          donationId: res.donation?.id || id,
+          organizationName: res.donation?.organization_name || '',
+          createdAt: res.donation?.created_at || '',
+        });
+        setLedgerInfo({ chain, check, tok });
+      } else {
+        setLedgerInfo(null);
+      }
       const nextInspect = {};
       const nextDist = {};
       for (const it of res.items || []) {
@@ -411,6 +425,24 @@ export default function DonationDetailPage() {
             <h2 className="h5 mb-2">Status timeline</h2>
             <StatusTimeline history={history} />
           </div>
+
+          {ledgerInfo && (
+            <div className="rw-card p-3">
+              <div className="small fw-semibold mb-1">Tamper-Evident Audit Ledger</div>
+              <div className={`small px-2 py-1 rounded mb-2 ${ledgerInfo.check.valid ? 'rw-ledger-ok' : 'rw-ledger-bad'}`}>
+                {ledgerInfo.check.valid
+                  ? `✓ ${ledgerInfo.chain.length} SHA-256 blocks verified`
+                  : `✕ Broken at block #${ledgerInfo.check.brokenAt}`}
+              </div>
+              <div className="small text-muted mb-1">Blinded receipt token (no PII):</div>
+              <div className="mb-1">
+                <span className="badge text-bg-dark">{ledgerInfo.tok.shortToken}</span>
+              </div>
+              <code className="rw-hash-code d-inline-block">
+                Head: {ledgerInfo.check.headHash?.slice(0, 16)}…
+              </code>
+            </div>
+          )}
 
           {!donation.is_reported && (
             <div className="rw-card p-3">

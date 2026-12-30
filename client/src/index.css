@@ -573,6 +573,42 @@ textarea:focus-visible,
   background: var(--rw-surface-subtle);
 }
 
+/* Research-enhanced feature styles */
+.rw-hash-code {
+  font-size: 0.76rem;
+  background: var(--rw-surface-subtle);
+  color: var(--rw-forest-dark);
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--rw-border);
+  white-space: nowrap;
+}
+
+.rw-ledger-ok {
+  background: var(--rw-forest-soft);
+  color: var(--rw-forest-dark);
+  border: 1px solid #bdd7ca;
+}
+
+.rw-ledger-bad {
+  background: #fdecec;
+  color: #8f1d1d;
+  border: 1px solid #f2bcbc;
+}
+
+.rw-topsis-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #e5e2da;
+  overflow: hidden;
+}
+
+.rw-topsis-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--rw-forest), var(--rw-clay));
+  border-radius: 999px;
+}
+
 /* Respect user motion preferences */
 @media (prefers-reduced-motion: reduce) {
   html {
