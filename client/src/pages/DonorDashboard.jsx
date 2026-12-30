@@ -87,26 +87,6 @@ export default function DonorDashboard() {
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-      <div className="rw-card p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div className="d-flex align-items-center gap-3">
-          <img
-            src="/images/donation-bundle.jpg"
-            alt="Clean folded clothes arranged inside a donation box"
-            className="rw-dash-photo"
-            loading="lazy"
-          />
-          <div>
-            <div className="fw-semibold">Ready to pack your next bundle?</div>
-            <div className="small text-muted">
-              Fold clean, wearable clothes by category so orphanages and old-age homes can sort quickly.
-            </div>
-          </div>
-        </div>
-        <Link className="btn btn-sm btn-rw-outline rw-touch-btn d-inline-flex align-items-center px-3" to="/rules">
-          Acceptance rules
-        </Link>
-      </div>
-
       <div className="rw-card p-3">
         <h2 className="h5 mb-3">My clothing donations</h2>
         {loading ? (

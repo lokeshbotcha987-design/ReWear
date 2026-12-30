@@ -8,32 +8,16 @@ export default function AcceptanceRulesPage() {
         Following these one-page rules helps partner organizations sort quickly and keeps dignity first.
       </p>
 
-      <div className="row g-3 mb-4">
-        <div className="col-sm-6">
-          <figure className="rw-card overflow-hidden mb-0">
-            <img
-              src="/images/donation-bundle.jpg"
-              alt="Neatly folded clean garments packed inside a cardboard donation box"
-              className="rw-rules-photo"
-            />
-            <figcaption className="small text-muted px-3 py-2">
-              Fold clean, dry everyday clothes neatly before drop-off.
-            </figcaption>
-          </figure>
-        </div>
-        <div className="col-sm-6">
-          <figure className="rw-card overflow-hidden mb-0">
-            <img
-              src="/images/sorting-rack.jpg"
-              alt="Freshly pressed shirts and trousers hung neatly by category"
-              className="rw-rules-photo"
-            />
-            <figcaption className="small text-muted px-3 py-2">
-              Group similar categories together to speed up inspection.
-            </figcaption>
-          </figure>
-        </div>
-      </div>
+      <figure className="rw-card overflow-hidden mb-4">
+        <img
+          src="/images/donation-bundle.jpg"
+          alt="Neatly folded clean garments packed inside a cardboard donation box"
+          className="rw-rules-photo"
+        />
+        <figcaption className="small text-muted px-3 py-2">
+          Fold clean, dry everyday clothes by category before drop-off so partner homes can sort quickly.
+        </figcaption>
+      </figure>
 
       <div className="row g-3 mb-4">
         <div className="col-md-6">

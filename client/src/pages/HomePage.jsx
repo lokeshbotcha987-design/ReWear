@@ -3,46 +3,6 @@ import { Link } from 'react-router-dom';
 import { apiRequest, dashboardPathForRole, formatLabel } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const GALLERY_ITEMS = [
-  {
-    src: '/images/kids-clothes.jpg',
-    alt: 'Neatly folded children’s cotton t-shirts, cardigans, and shorts on a wooden bench',
-    tag: 'Orphanages',
-    tagClass: 'rw-pill-orphanage',
-    title: 'Children’s everyday wear',
-    desc: 'Fresh cotton tees, soft cardigans, school-ready shirts, and shorts sorted by size.',
-  },
-  {
-    src: '/images/senior-wear.jpg',
-    alt: 'Cozy folded knit sweaters, wool shawls, and cotton shirts stacked in a wicker basket',
-    tag: 'Old-Age Homes',
-    tagClass: 'rw-pill-old-age',
-    title: 'Warm & gentle senior wear',
-    desc: 'Soft knit sweaters, light shawls, cardigans, and breathable cotton shirts for elders.',
-  },
-  {
-    src: '/images/sorting-rack.jpg',
-    alt: 'Wooden clothing rack with neatly pressed shirts, jackets, and trousers in a bright sorting center',
-    tag: 'Community Shelters',
-    tagClass: 'rw-pill-shelter',
-    title: 'Inspected everyday essentials',
-    desc: 'Clean shirts, trousers, jackets, and uniforms hung, checked, and ready for families.',
-  },
-];
-
-function getNeedImage(need) {
-  if (need.organization_type === 'orphanage' || need.category === 'kids_wear' || need.age_group === 'child' || need.age_group === 'toddler') {
-    return { src: '/images/kids-clothes.jpg', alt: 'Folded children’s clothing ready for donation' };
-  }
-  if (need.organization_type === 'old_age_home' || need.category === 'jacket') {
-    return { src: '/images/senior-wear.jpg', alt: 'Warm folded sweaters and shirts in a woven basket' };
-  }
-  if (need.category === 'shirt' || need.category === 'trousers' || need.category === 'uniform') {
-    return { src: '/images/sorting-rack.jpg', alt: 'Neatly pressed shirts and trousers on a wooden rack' };
-  }
-  return { src: '/images/donation-bundle.jpg', alt: 'Clean folded clothing bundle inside a donation box' };
-}
-
 const LOOP_STEPS = [
   'Verified home posts a specific clothing need',
   'Donor lists items & picks a match (≥ 50/100)',
@@ -207,34 +167,32 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Clothes we share gallery */}
-      <section className="mb-5" aria-labelledby="gallery-heading">
-        <div className="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-          <div>
-            <h2 id="gallery-heading" className="h3 mb-1">Clothes we share with dignity</h2>
-            <p className="text-muted mb-0 small">Freshly washed, wearable garments matched to local orphanages, old-age homes, and shelters.</p>
+      {/* Single editorial feature visual */}
+      <section className="rw-card overflow-hidden mb-5" aria-labelledby="share-heading">
+        <div className="row g-0 align-items-center">
+          <div className="col-md-5">
+            <img
+              src="/images/sorting-rack.jpg"
+              alt="Wooden clothing rack with neatly pressed shirts, jackets, and trousers in a bright sorting center"
+              className="rw-feature-photo"
+              loading="lazy"
+            />
           </div>
-          <Link className="btn btn-sm btn-rw-outline rw-touch-btn d-inline-flex align-items-center px-3" to="/rules">
-            Acceptance rules
-          </Link>
-        </div>
-        <div className="row g-3">
-          {GALLERY_ITEMS.map((item) => (
-            <div className="col-md-4" key={item.title}>
-              <article className="rw-gallery-card h-100 d-flex flex-column">
-                <div className="rw-gallery-img-wrap">
-                  <img src={item.src} alt={item.alt} className="rw-gallery-img" loading="lazy" />
-                </div>
-                <div className="p-3 d-flex flex-column flex-grow-1">
-                  <div className="mb-2">
-                    <span className={`badge rounded-pill px-2 py-1 ${item.tagClass}`}>{item.tag}</span>
-                  </div>
-                  <h3 className="h5 mb-1">{item.title}</h3>
-                  <p className="small text-muted mb-0">{item.desc}</p>
-                </div>
-              </article>
+          <div className="col-md-7 p-4 p-lg-5">
+            <span className="badge rw-soft-pill px-2 py-1 mb-2">Orphanages · Old-Age Homes · Shelters</span>
+            <h2 id="share-heading" className="h3 mb-2">Clothes shared with dignity</h2>
+            <p className="text-muted mb-3">
+              Every donated bundle — from children’s cotton tees and school shirts to warm senior sweaters and everyday trousers — is checked, sorted by size, and matched directly to verified local homes.
+            </p>
+            <div className="d-flex flex-wrap gap-2">
+              <Link className="btn btn-sm btn-rw rw-touch-btn d-inline-flex align-items-center px-3" to="/rules">
+                Read acceptance rules
+              </Link>
+              <Link className="btn btn-sm btn-rw-outline rw-touch-btn d-inline-flex align-items-center px-3" to="/map">
+                Explore homes on map
+              </Link>
             </div>
-          ))}
+          </div>
         </div>
       </section>
 
@@ -256,37 +214,31 @@ export default function HomePage() {
           </div>
         ) : (
           <div className="row g-3">
-            {needs.map((need) => {
-              const photo = getNeedImage(need);
-              return (
-                <div className="col-md-6 col-lg-4" key={need.id}>
-                  <article className="rw-card rw-card-interactive h-100 d-flex flex-column overflow-hidden">
-                    <img src={photo.src} alt={photo.alt} className="rw-need-img" loading="lazy" />
-                    <div className="p-3 d-flex flex-column flex-grow-1">
-                      <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <span className="badge rw-soft-pill px-2 py-1">{formatLabel(need.category)}</span>
-                        <span className="badge rw-accent-pill px-2 py-1">{need.remaining_qty} needed</span>
-                      </div>
-                      <h3 className="h5 mb-1">{need.title}</h3>
-                      <div className="text-muted small mb-2">{need.organization_name}</div>
-                      <div className="small text-muted mb-3">
-                        {formatLabel(need.age_group)} · Sizes: {need.preferred_sizes.join(', ')}
-                        <br />
-                        Accepts: {need.accepted_conditions.map(formatLabel).join(', ')}
-                      </div>
-                      <div className="mt-auto">
-                        <Link
-                          className="btn btn-sm btn-rw rw-touch-btn d-inline-flex align-items-center justify-content-center w-100"
-                          to={user?.role === 'donor' ? '/donate' : '/register'}
-                        >
-                          Offer matching clothes
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                </div>
-              );
-            })}
+            {needs.map((need) => (
+              <div className="col-md-6 col-lg-4" key={need.id}>
+                <article className="rw-card rw-card-interactive p-3 h-100 d-flex flex-column">
+                  <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <span className="badge rw-soft-pill px-2 py-1">{formatLabel(need.category)}</span>
+                    <span className="badge rw-accent-pill px-2 py-1">{need.remaining_qty} needed</span>
+                  </div>
+                  <h3 className="h5 mb-1">{need.title}</h3>
+                  <div className="text-muted small mb-2">{need.organization_name}</div>
+                  <div className="small text-muted mb-3">
+                    {formatLabel(need.age_group)} · Sizes: {need.preferred_sizes.join(', ')}
+                    <br />
+                    Accepts: {need.accepted_conditions.map(formatLabel).join(', ')}
+                  </div>
+                  <div className="mt-auto">
+                    <Link
+                      className="btn btn-sm btn-rw rw-touch-btn d-inline-flex align-items-center justify-content-center w-100"
+                      to={user?.role === 'donor' ? '/donate' : '/register'}
+                    >
+                      Offer matching clothes
+                    </Link>
+                  </div>
+                </article>
+              </div>
+            ))}
           </div>
         )}
       </section>
