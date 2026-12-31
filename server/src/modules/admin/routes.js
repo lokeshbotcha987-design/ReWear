@@ -33,7 +33,7 @@ router.get(
     const [impactRes, orgsRes, volsRes, reportedRes] = await Promise.all([
       query(`SELECT * FROM v_impact_summary`),
       query(
-        `SELECT o.id, o.name, o.registration_number, o.contact_email, o.contact_phone,
+        `SELECT o.id, o.name, o.organization_type, o.description, o.registration_number, o.contact_email, o.contact_phone,
                 o.verification_status, o.rejection_reason, o.created_at,
                 (SELECT COUNT(*)::integer FROM collection_points cp WHERE cp.organization_id = o.id AND cp.is_active = true) AS point_count
          FROM organizations o

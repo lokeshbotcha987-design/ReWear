@@ -55,7 +55,7 @@ export default function Navbar() {
             {user && (
               <li className="nav-item">
                 <NavLink className="nav-link rw-nav-link" to={dashboardPathForRole(user.role)}>
-                  Dashboard
+                  {user.role === 'admin' ? 'Admin Approvals' : 'Dashboard'}
                 </NavLink>
               </li>
             )}

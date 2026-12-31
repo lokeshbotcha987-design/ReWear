@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import HomePage from './pages/HomePage.jsx';
@@ -70,7 +70,8 @@ export default function App() {
         </Routes>
       </main>
       <footer className="border-top bg-white py-3 text-center small text-muted">
-        ReWear Connect · Rule-based local clothing donation &amp; distribution · Built with React, Express &amp; PostgreSQL
+        ReWear Connect · Rule-based local clothing donation &amp; distribution ·{' '}
+        <Link to="/admin" className="text-muted text-decoration-underline">Admin Approvals</Link>
       </footer>
     </div>
   );

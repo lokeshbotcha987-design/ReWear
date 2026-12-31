@@ -65,8 +65,11 @@ export default function LoginPage() {
         </form>
 
         <hr className="my-4" />
-        <p className="small text-muted mb-0 text-center">
+        <p className="small text-muted mb-2 text-center">
           New here? <Link to="/register">Create an account</Link>
+        </p>
+        <p className="small text-muted mb-0 text-center">
+          Admin? Sign in above to open the <Link to="/admin">Organization Approval Page</Link>.
         </p>
       </div>
     </div>
